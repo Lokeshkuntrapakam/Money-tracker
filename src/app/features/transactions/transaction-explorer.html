@@ -1,0 +1,21 @@
+<header class="transactions-heading">
+  <div><span class="eyebrow">YOUR MONEY MOVEMENTS</span><h1>Transactions</h1><p>View and manage your transactions.</p></div>
+</header>
+<div class="row g-2 mb-2">
+  <div class="col-12"><input type="month" class="form-control" [ngModel]="month()" (ngModelChange)="month.set($event)" aria-label="Month"></div>
+  <div class="col-6"><select class="form-select" [ngModel]="type()" (ngModelChange)="setType($event)" aria-label="Card type"><option value="">All card types</option>@for (t of types; track t.k) { <option [value]="t.k">{{ t.v }}</option> }</select></div>
+  <div class="col-6"><select class="form-select" [ngModel]="bank()" (ngModelChange)="setBank($event)" aria-label="Bank"><option value="">All banks</option>@for (b of store.banks(); track b) { <option [value]="b">{{ b }}</option> }</select></div>
+  <div class="col-6"><select class="form-select" [ngModel]="card()" (ngModelChange)="card.set($event)" aria-label="Card"><option value="">All cards</option>@for (c of cardOptions(); track c.id) { <option [value]="c.id">{{ c.nick }}</option> }</select></div>
+  <div class="col-6"><select class="form-select" [ngModel]="who()" (ngModelChange)="who.set($event)" aria-label="Paid for"><option value="">Paid for: anyone</option>@for (w of whos; track w) { <option [value]="w">{{ w }}</option> }</select></div>
+  <div class="col-12"><input type="search" class="form-control" placeholder="Search shop, note or card" [ngModel]="query()" (ngModelChange)="query.set($event)"></div>
+</div>
+<div class="row g-2">
+  <div class="col-4"><div class="box"><span class="text-secondary small">Income</span><b class="ok d-block fs-5">{{ totalIn() | inr }}</b></div></div>
+  <div class="col-4"><div class="box"><span class="text-secondary small">Expenses{{ label() }}</span><b class="bad d-block fs-5">{{ totalSpent() | inr }}</b></div></div>
+  <div class="col-4"><div class="box"><span class="text-secondary small">Net balance</span><b class="d-block fs-5">{{ (totalIn() - totalSpent()) | inr }}</b></div></div>
+</div>
+<p class="text-secondary small my-2">{{ rows().length }} transaction{{ rows().length === 1 ? '' : 's' }} match these filters.</p>
+<div class="d-grid gap-2">
+  @for (t of rows(); track t.id) { <app-tx-row [tx]="t" [showCard]="true" /> }
+  @empty { <div class="empty">No transactions match. Try another month or clear a filter.</div> }
+</div>

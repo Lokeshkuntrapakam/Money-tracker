@@ -1,0 +1,3 @@
+@for (b of items(); track b.k) {
+  <div class="barrow"><span>{{ b.k }}</span><div class="bar"><i [style.width.%]="b.p"></i></div><b>{{ b.v | inr }}</b></div>
+} @empty { <div class="empty">No spends this month yet.</div> }

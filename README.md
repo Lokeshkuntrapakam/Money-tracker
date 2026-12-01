@@ -1,59 +1,28 @@
-# MoneyTracker
+# Money Tracker
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 22.3.0.
+Money Tracker is a local-first Angular personal finance app. Your profile and financial records are saved in this browser using `localStorage`; no backend, SQL database, email/password login, or cloud account is required.
 
-## Development server
+## Run locally
 
-To start a local development server, run:
-
-```bash
-ng serve
+```powershell
+npm install
+npm start
 ```
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
+Open `http://localhost:4200`. On first use, enter the account holder's name to create a local profile. Financial data remains in this browser and is not synced to other devices.
 
-## Code scaffolding
+## Build for production
 
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
-
-```bash
-ng generate component component-name
+```powershell
+npm run build
 ```
 
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
+Netlify deployment uses the Angular production build and the SPA fallback in `netlify.toml`. No backend environment variables are needed.
 
-```bash
-ng generate --help
-```
+## Local data and privacy
 
-## Building
-
-To build the project run:
-
-```bash
-ng build
-```
-
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
-
-## Running unit tests
-
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
-
-```bash
-ng test
-```
-
-## Running end-to-end tests
-
-For end-to-end (e2e) testing, run:
-
-```bash
-ng e2e
-```
-
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
-
-## Additional Resources
-
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+- The local profile is stored under `mt-local-profile`; the local session is stored under `mt-local-session`.
+- Finance records are stored in `mt-local-demo-data`. Existing `mt-ng` data is read as a fallback and is left untouched.
+- The optional dashboard example preview is temporary UI-only data and is never saved.
+- This is not secure authentication: anyone with access to this browser profile can open and view the local records. There is no password, cloud backup, or cross-device sync.
+- Clearing this site's browser data can erase the local profile and financial records.

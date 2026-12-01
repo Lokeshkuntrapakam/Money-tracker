@@ -1,0 +1,9 @@
+:host{display:block;max-width:1380px;margin:0 auto}
+.transactions-heading{margin-bottom:18px}
+.transactions-heading h1{margin:4px 0 0;font-size:23px}
+.transactions-heading p{margin:4px 0 0;color:var(--mute);font-size:11px}
+.eyebrow{color:#8e83ff;font-size:9px;font-weight:700;letter-spacing:.13em}
+.row.g-2.mb-2{padding:13px;border:1px solid var(--line);border-radius:14px;background:var(--surf)}
+.row.g-2 .box{height:100%;padding:12px;border-radius:12px}
+.row.g-2 .fs-5{font-size:15px!important}
+@media(max-width:500px){.transactions-heading h1{font-size:20px}.row.g-2 .box{padding:9px 7px}.row.g-2 .box .small{font-size:9px!important}.row.g-2 .fs-5{font-size:12px!important}}

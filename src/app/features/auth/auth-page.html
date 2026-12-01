@@ -1,0 +1,34 @@
+<section class="auth-wrap">
+  <div class="auth-card">
+    <div class="brand"><span class="brand-mark">M</span><span>Money Tracker</span></div>
+
+    @if (session.hasProfile()) {
+      <div class="auth-intro">
+        <p class="eyebrow">YOUR LOCAL FINANCE SPACE</p>
+        <h1>Welcome back, {{ session.profileName() }}.</h1>
+        <p>Continue tracking your money on this browser.</p>
+        <button class="btn btn-primary btn-lg w-100 mt-3" type="button" (click)="continue()">Continue to dashboard</button>
+      </div>
+    } @else {
+      <div class="auth-intro">
+        <p class="eyebrow">YOUR FINANCES, IN ONE PLACE</p>
+        <h1>Let’s set up your profile.</h1>
+        <p>What should we call the account holder?</p>
+        <form [formGroup]="nameForm" (ngSubmit)="createProfile()" novalidate>
+          <label class="form-label mt-3" for="fullName">Account holder name</label>
+          <input id="fullName" class="form-control" autocomplete="name" maxlength="100" formControlName="fullName" placeholder="Your name">
+          @if (nameForm.controls.fullName.touched && nameForm.controls.fullName.invalid) {
+            <small class="text-danger d-block mt-1">Enter a name between 2 and 100 characters.</small>
+          }
+          <button class="btn btn-primary btn-lg w-100 mt-4" type="submit">Create profile &amp; continue</button>
+        </form>
+      </div>
+    }
+
+    <div class="local-storage-note">
+      <b>Stored only on this device</b>
+      <span>Your profile and financial data stay in this browser’s local storage. There is no password, online account, cloud sync, or cross-device access. Anyone who can use this browser profile may see its data.</span>
+    </div>
+    @if (session.error(); as error) { <div class="alert alert-danger mt-3 mb-0" role="alert">{{ error }}</div> }
+  </div>
+</section>

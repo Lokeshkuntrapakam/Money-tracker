@@ -1,0 +1,30 @@
+<header class="plan-heading">
+  <div><span class="eyebrow">PLAN YOUR MONTH</span><h1>Budget &amp; Plan</h1><p>Track your budget and stay in control.</p></div>
+  <app-month-switcher />
+</header>
+<section class="plan-summary">
+  <div class="salary-summary"><span class="salary-icon">₹</span><div><small>Monthly salary</small><b>{{ s.salary() | inr }}</b></div></div>
+  <div class="summary-status"><span class="status-check">✓</span><div><b>{{ s.left() >= 0 ? 'On track!' : 'Over budget' }}</b>@if (s.left() >= 0) { <small>{{ s.left() | inr }} left after expenses</small> } @else { <small>{{ -s.left() | inr }} over your planned limit</small> }</div></div>
+</section>
+<div class="box mt-3">
+  <label class="form-label">Salary received this month (₹)</label>
+  <div class="input-group"><input type="number" min="0" class="form-control" [placeholder]="'' + (s.salary() || 50000)" [(ngModel)]="salaryInput"><button class="btn btn-primary" (click)="saveSalary()">Save</button></div>
+  <small class="text-secondary">Current value: {{ s.salary() | inr }}. If you skip a month, the last salary you saved carries forward.</small>
+</div>
+<h2>Fixed payments every month</h2>
+<div class="d-grid gap-2">
+  @for (i of s.items(); track i.id) {
+    <div class="tx" [class.done]="s.paidThisMonth()[i.id]">
+      <label class="d-flex align-items-center gap-2 flex-grow-1 m-0"><input type="checkbox" class="form-check-input m-0" [checked]="s.paidThisMonth()[i.id]" (change)="s.setPaid(i.id, $any($event.target).checked)"><span class="name">{{ i.name }}</span></label>
+      <b>{{ i.amt | inr }}</b><button class="btn btn-link btn-sm text-secondary" (click)="s.removeItem(i.id)" aria-label="Remove">✕</button>
+    </div>
+  } @empty { <div class="empty">Add your loan, rent, family money and chit here. Ticks reset automatically each month.</div> }
+</div>
+<div class="d-flex gap-2 flex-wrap my-2">@for (p of presets; track p) { <button class="btn btn-soft btn-sm rounded-pill" (click)="name = p">{{ p }}</button> }</div>
+<div class="row g-2"><div class="col-6"><input class="form-control" placeholder="Name" [(ngModel)]="name"></div><div class="col-6"><input type="number" min="0" class="form-control" placeholder="Amount" [(ngModel)]="amount"></div></div>
+<button class="btn btn-primary w-100 mt-2" (click)="add()">Add payment</button>
+<div class="row g-2 mt-1">
+  <div class="col-6"><div class="box"><span class="text-secondary small">Paid so far</span><b class="ok d-block fs-5">{{ s.paidAmount() | inr }}</b></div></div>
+  <div class="col-6"><div class="box"><span class="text-secondary small">Still to pay</span><b class="bad d-block fs-5">{{ s.committed() - s.paidAmount() | inr }}</b></div></div>
+</div>
+<div class="box mt-2"><span class="text-secondary small">Free after all fixed payments</span><b class="d-block fs-5">{{ s.salary() - s.committed() | inr }}</b></div>

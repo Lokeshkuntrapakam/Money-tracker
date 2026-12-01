@@ -1,0 +1,14 @@
+<div class="scrim" (click)="close()"><div class="dlg" (click)="$event.stopPropagation()">
+  <h2 class="mt-0">Add card or account</h2>
+  <label class="form-label">Type</label><select class="form-select" [(ngModel)]="f.type">@for (t of types; track t.k) { <option [value]="t.k">{{ t.v }}</option> }</select>
+  <div class="row g-2 mt-0"><div class="col-6"><label class="form-label">Bank</label><input class="form-control" [(ngModel)]="f.bank" placeholder="Axis Bank"></div><div class="col-6"><label class="form-label">Nickname</label><input class="form-control" [(ngModel)]="f.nick" placeholder="Axis Credit"></div></div>
+  <div class="row g-2 mt-1"><div class="col-6"><label class="form-label">Last four digits only</label><input class="form-control" [(ngModel)]="f.last4" inputmode="numeric" maxlength="4" autocomplete="off"></div><div class="col-6"><label class="form-label">Network</label><select class="form-select" [(ngModel)]="f.network"><option value="">Select</option>@for (network of networks; track network) { <option [value]="network">{{ network }}</option> }</select></div></div>
+  <label class="form-label mt-2">Expiry (MM/YY, optional)</label><input class="form-control" [(ngModel)]="f.expiry" placeholder="09/29" maxlength="5" autocomplete="off">
+  @if (f.type === 'credit') {
+    <div class="row g-2"><div class="col-6"><label class="form-label mt-2">Credit limit (₹)</label><input type="number" min="0" class="form-control" [(ngModel)]="f.limit"></div><div class="col-6"><label class="form-label mt-2">Outstanding now (₹)</label><input type="number" min="0" class="form-control" [(ngModel)]="f.outstanding"></div></div>
+    <div class="row g-2"><div class="col-6"><label class="form-label mt-2">Statement balance (₹)</label><input type="number" min="0" class="form-control" [(ngModel)]="f.statementBalance"></div><div class="col-6"><label class="form-label mt-2">Overdue amount (₹)</label><input type="number" min="0" class="form-control" [(ngModel)]="f.overdueAmount"></div></div>
+    <div class="row g-2"><div class="col-6"><label class="form-label mt-2">Billing day</label><input type="number" min="1" max="31" class="form-control" [(ngModel)]="f.billingDay"></div><div class="col-6"><label class="form-label mt-2">Due day</label><input type="number" min="1" max="31" class="form-control" [(ngModel)]="f.due"></div></div>
+  } @else { <label class="form-label mt-2">Current balance (₹)</label><input type="number" class="form-control" [(ngModel)]="f.balance"> }
+  <div class="text-danger small mt-2" style="min-height:20px">{{ err }}</div>
+  <div class="d-flex gap-2 mt-2"><button class="btn btn-soft flex-fill" (click)="close()">Cancel</button><button class="btn btn-primary flex-fill" [disabled]="busy" (click)="save()">{{ busy ? 'Saving…' : 'Save' }}</button></div>
+</div></div>

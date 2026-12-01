@@ -1,0 +1,6 @@
+<div class="tx">
+  <div><b>{{ tx().where || tx().cat }}</b>
+    <small class="d-block text-secondary">@if (showCard()) { {{ store.account(tx().acct)?.nick ?? 'Removed card' }} · }{{ tx().cat }}@if (tx().who !== 'Myself') { · for {{ tx().who }} } · {{ tx().date | date: 'd MMM, h:mm a' }}@if (tx().note) { · {{ tx().note }} }</small></div>
+  <div class="text-end text-nowrap"><b [class]="tx().kind === 'spend' ? 'bad' : 'ok'">{{ tx().kind === 'spend' ? '−' : '+' }}{{ tx().amt | inr }}</b><br>
+    <button class="btn btn-link btn-sm text-secondary p-0" (click)="store.deleteTransaction(tx())">Delete</button></div>
+</div>

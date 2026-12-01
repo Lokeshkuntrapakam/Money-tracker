@@ -1,0 +1,132 @@
+<div class="dashboard-heading">
+  <div>
+    <div class="eyebrow">YOUR MONEY, AT A GLANCE</div>
+    <h1>Welcome back!</h1>
+    <p>Here's your financial overview for {{ monthTitle() }}.</p>
+  </div>
+  <app-month-switcher />
+</div>
+@if (!hasRealData() || samplePreview()) {
+  <div class="sample-preview-strip">
+    @if (samplePreview()) {
+      <span>Example figures are for preview only; they are not saved to your browser.</span>
+      <button type="button" (click)="samplePreview.set(false)">Hide example</button>
+    } @else {
+      <span>This dashboard is using your local data.</span>
+      <button type="button" (click)="samplePreview.set(true)">Preview with example data</button>
+    }
+  </div>
+}
+
+<section class="summary-grid" aria-label="Monthly financial summary">
+  <article class="summary-card">
+    <div class="summary-icon income-icon">↗</div><span class="summary-label">Monthly income</span>
+    <strong>{{ income() | inr }}</strong><small>For {{ s.month() }}</small>
+  </article>
+  <article class="summary-card">
+    <div class="summary-icon expense-icon">↙</div><span class="summary-label">Total spent</span>
+    <strong>{{ spent() | inr }}</strong><small>Across all payment methods</small>
+  </article>
+  <article class="summary-card">
+    <div class="summary-icon balance-icon">◈</div><span class="summary-label">Remaining</span>
+    <strong [class.negative]="remaining() < 0">{{ remaining() | inr }}</strong><small>Income minus spending</small>
+  </article>
+  <article class="summary-card">
+    <div class="summary-icon savings-icon">✦</div><span class="summary-label">Savings potential</span>
+    <strong>{{ savings() | inr }}</strong><small>After fixed commitments</small>
+  </article>
+</section>
+
+<div class="dashboard-grid">
+  <section class="dash-panel trend-panel">
+    <div class="panel-heading">
+      <div><h2>Cash flow trend</h2><p>Income and expenses by week</p></div>
+      <div class="chart-legend"><span><i class="legend-income"></i>Income</span><span><i class="legend-expense"></i>Expenses</span></div>
+    </div>
+    @if (hasRealData() || samplePreview()) {
+      <div class="trend-chart">
+        <div class="chart-y-labels">
+          @for (tick of trendTicks(); track $index) { <span>{{ shortAmount(tick) }}</span> }
+        </div>
+        <svg viewBox="0 0 310 145" role="img" aria-label="Weekly income and expenses chart">
+          <defs>
+            <linearGradient id="expense-fill" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#795bff" stop-opacity=".28"/><stop offset="1" stop-color="#795bff" stop-opacity="0"/></linearGradient>
+          </defs>
+          @for (tick of trendTicks(); track $index) { <line x1="18" [attr.y1]="124 - $index * 24" x2="300" [attr.y2]="124 - $index * 24" class="chart-gridline" /> }
+          <path [attr.d]="expensePath() + ' L 302 124 L 26 124 Z'" fill="url(#expense-fill)" />
+          <path [attr.d]="incomePath()" class="income-line" />
+          <path [attr.d]="expensePath()" class="expense-line" />
+          @for (point of trend(); track $index) {
+            <circle [attr.cx]="26 + $index * 69" [attr.cy]="124 - point.income / trendScale() * 98" r="3.3" class="income-dot" />
+            <circle [attr.cx]="26 + $index * 69" [attr.cy]="124 - point.expense / trendScale() * 98" r="3.3" class="expense-dot" />
+          }
+        </svg>
+        <div class="chart-x-labels">@for (label of trendLabels(); track $index) { <span>{{ label }}</span> }</div>
+      </div>
+    } @else {
+      <div class="chart-empty"><span>↗</span><b>Your cash flow will appear here</b><small>Add income and expenses to see your monthly trend.</small></div>
+    }
+  </section>
+
+  <section class="dash-panel category-panel">
+    <div class="panel-heading">
+      <div><h2>Category breakdown</h2><p>Where your money went</p></div>
+      <a routerLink="/transactions">Details <span>↗</span></a>
+    </div>
+    @if (categories().length) {
+      <div class="category-content">
+        <div class="donut-chart" [style.background]="categoryGradient()"><div class="donut-hole"><b>{{ spent() | inr }}</b><small>Total spent</small></div></div>
+        <div class="category-legend">
+          @for (category of categories(); track category.k) {
+            <div><i [style.background]="category.color"></i><span>{{ category.k }}</span><b>{{ category.percent }}%</b></div>
+          }
+          @if (s.byCategory().length > categories().length) { <div><i class="other-dot"></i><span>Other</span><b>{{ otherPercent() }}%</b></div> }
+        </div>
+      </div>
+    } @else {
+      <div class="chart-empty category-empty"><span>◔</span><b>No spending categories yet</b><small>Your expense breakdown will show here.</small></div>
+    }
+  </section>
+
+  <section class="dash-panel recent-panel">
+    <div class="panel-heading">
+      <div><h2>Recent transactions</h2><p>Your latest money movements</p></div>
+      <a routerLink="/transactions">View all <span>↗</span></a>
+    </div>
+    <div class="recent-list">
+      @for (tx of recentTransactions(); track tx.id) {
+        <div class="recent-row">
+          <div class="transaction-icon" [class.transaction-income]="tx.kind === 'in'">{{ tx.kind === 'in' ? '↗' : tx.cat.slice(0, 1).toUpperCase() }}</div>
+          <div class="transaction-description"><b>{{ tx.where || tx.cat }}</b><small>{{ tx.cat }} · {{ dateLabel(tx.date) }}</small></div>
+          <strong [class.amount-income]="tx.kind === 'in'">{{ tx.kind === 'spend' ? '−' : '+' }}{{ tx.amt | inr }}</strong>
+        </div>
+      } @empty {
+        <div class="list-empty">Your recent transactions will appear here.<a routerLink="/transactions">Add a transaction <span>→</span></a></div>
+      }
+    </div>
+  </section>
+
+  <section class="dash-panel card-panel">
+    <div class="panel-heading">
+      <div><h2>Upcoming card payment</h2><p>Stay ahead of your due dates</p></div>
+      <a routerLink="/cards">View cards <span>↗</span></a>
+    </div>
+    @if (dues().length) {
+      @for (due of dues().slice(0, 1); track due.a.id) {
+        <div class="payment-card">
+          <div class="payment-bank-mark">{{ due.a.bank.slice(0, 1) }}</div>
+          <div class="payment-details"><b>{{ due.a.bank }}</b><small>•••• {{ due.a.last4 || '----' }}</small></div>
+          <span class="due-badge">{{ due.days === 0 ? 'Due today' : 'Due in ' + due.days + ' days' }}</span>
+          <strong>{{ due.a.outstanding | inr }}</strong>
+          <small class="payment-date">Due day {{ due.a.due }}</small>
+        </div>
+      }
+    } @else {
+      <div class="list-empty">No upcoming card payments.<a routerLink="/cards">Manage your cards <span>→</span></a></div>
+    }
+    <div class="credit-summary">
+      <div><span>Card outstanding</span><b>{{ owed() | inr }}</b></div>
+      <div><span>Available credit</span><b>{{ availableCredit() | inr }}</b></div>
+    </div>
+  </section>
+</div>

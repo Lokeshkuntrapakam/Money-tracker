@@ -1,0 +1,9 @@
+<div class="face" [style.background]="gradient()">
+  <div class="d-flex justify-content-between"><b>{{ acct().bank }}</b><span class="tag">{{ typeName() }}</span></div>
+  <div class="num">{{ number() }}</div>
+  <div class="d-flex justify-content-between align-items-end">
+    <div><div class="sm">{{ acct().nick }}</div>
+      <div class="sm">@if (acct().expiry) { Expires {{ acct().expiry }} }</div></div>
+    <div class="text-end"><div class="sm">{{ acct().type === 'credit' ? 'Available' : 'Balance' }}</div><b>{{ shown() | inr }}</b></div>
+  </div>
+</div>

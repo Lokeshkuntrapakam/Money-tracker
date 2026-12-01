@@ -1,0 +1,17 @@
+<div class="scrim" (click)="close()"><div class="dlg" (click)="$event.stopPropagation()">
+  <h2 class="mt-0">Record a transaction</h2>
+  <label class="form-label">Paid with</label>
+  <select class="form-select" [(ngModel)]="f.acct" (ngModelChange)="changed()">@for (a of store.accounts(); track a.id) { <option [value]="a.id">{{ a.nick }} · {{ a.bank }}</option> }</select>
+  <div class="row g-2"><div class="col-6"><label class="form-label mt-2">Type</label>
+    <select class="form-select" [(ngModel)]="f.k"><option value="spend">Spend</option>@if (isCredit()) { <option value="pay">Pay card bill</option> } @else { <option value="in">Money in</option> }</select></div>
+    <div class="col-6"><label class="form-label mt-2">Amount (₹)</label><input type="number" inputmode="decimal" min="0" class="form-control" [(ngModel)]="f.amt"></div></div>
+  <label class="form-label mt-2">Where (shop, app or person)</label><input class="form-control" [(ngModel)]="f.where" placeholder="Reliance Fresh, Swiggy, Rent…">
+  @if (f.k === 'spend') {
+    <div class="row g-2"><div class="col-6"><label class="form-label mt-2">What for</label><select class="form-select" [(ngModel)]="f.cat">@for (c of cats; track c) { <option>{{ c }}</option> }</select></div>
+      <div class="col-6"><label class="form-label mt-2">Paid for</label><select class="form-select" [(ngModel)]="f.who">@for (w of whos; track w) { <option>{{ w }}</option> }</select></div></div>
+  }
+  <label class="form-label mt-2">Note (optional)</label><input class="form-control" [(ngModel)]="f.note">
+  <label class="form-label mt-2">Date and time</label><input type="datetime-local" class="form-control" [(ngModel)]="f.date">
+  <div class="text-danger small mt-2" style="min-height:20px">{{ err }}</div>
+  <div class="d-flex gap-2 mt-2"><button class="btn btn-soft flex-fill" (click)="close()">Cancel</button><button class="btn btn-primary flex-fill" [disabled]="busy" (click)="save()">{{ busy ? 'Saving…' : 'Save' }}</button></div>
+</div></div>

@@ -1,0 +1,27 @@
+<header class="cards-heading">
+  <div><span class="eyebrow">YOUR ACCOUNTS</span><h1>My Cards &amp; Accounts</h1><p>Manage your cards and linked bank accounts.</p></div>
+  <button class="btn btn-primary" (click)="store.accountFormOpen.set(true)">+ Add Card</button>
+</header>
+
+<section class="account-grid">
+  @for (account of store.accounts(); track account.id) {
+    <article class="account-tile">
+      <a class="account-face" [routerLink]="['/cards', account.id]"><app-card-face [acct]="account" /></a>
+      @if (account.type === 'credit') {
+        <div class="account-figures">
+          <div><span>Credit limit</span><b>{{ account.limit | inr }}</b></div>
+          <div><span>Outstanding</span><b class="outstanding">{{ account.outstanding | inr }}</b></div>
+        </div>
+        <div class="credit-track"><i [style.width.%]="account.limit ? account.outstanding / account.limit * 100 : 0"></i></div>
+        <div class="available-line"><span>Available credit</span><b>{{ store.available(account) | inr }}</b></div>
+      } @else {
+        <div class="account-figures">
+          <div><span>Current balance</span><b>{{ account.balance | inr }}</b></div>
+          <div><span>Account</span><b>{{ account.type === 'salary' ? 'Salary' : 'Debit' }}</b></div>
+        </div>
+      }
+    </article>
+  } @empty {
+    <div class="empty account-empty"><span>▣</span><b>No cards or accounts yet</b><small>Add a card or bank account to start tracking your finances.</small><button class="btn btn-primary mt-2" (click)="store.accountFormOpen.set(true)">Add your first account</button></div>
+  }
+</section>
